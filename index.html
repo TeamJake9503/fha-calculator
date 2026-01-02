@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FHA Calculator (Adjustable Tax Rate + PID)</title>
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --card:#111827;
+      --muted:#9ca3af;
+      --text:#f9fafb;
+      --line:#1f2937;
+      --accent:#38bdf8;
+      --good:#22c55e;
+      --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:linear-gradient(180deg,#0b0f19,#070a12);
+      color:var(--text);
+      padding:24px;
+    }
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      display:grid;
+      gap:18px;
+      grid-template-columns: 1fr;
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .grid{
+      display:grid;
+      gap:18px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px){
+      .grid{ grid-template-columns: 1.05fr .95fr; }
+    }
+    .card{
+      background:rgba(17,24,39,.9);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    .card h2{
+      margin:0 0 12px 0;
+      font-size:15px;
+      color:#e5e7eb;
+      letter-spacing:.2px;
+    }
+    .rows{
+      display:grid;
+      gap:10px;
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 220px;
+      gap:12px;
+      align-items:center;
+      padding:10px;
+      border:1px solid rgba(31,41,55,.9);
+      border-radius:12px;
+      background:rgba(3,7,18,.35);
+    }
+    .row label{
+      font-size:13px;
+      color:#e5e7eb;
+      line-height:1.2;
+    }
+    .hint{
+      display:block;
+      margin-top:3px;
+      font-size:11px;
+      color:var(--muted);
+    }
+    input{
+      width:100%;
+      padding:10px 10px;
+      border-radius:10px;
+      border:1px solid rgba(31,41,55,1);
+      background:rgba(17,24,39,.85);
+      color:var(--text);
+      outline:none;
+      font-size:14px;
+    }
+    input:focus{
+      border-color: rgba(56,189,248,.8);
+      box-shadow:0 0 0 3px rgba(56,189,248,.15);
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+    button{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(31,41,55,1);
+      background:rgba(17,24,39,.85);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+    }
+    button:hover{ border-color: rgba(56,189,248,.7); }
+    .primary{
+      background:rgba(56,189,248,.16);
+      border-color: rgba(56,189,248,.55);
+    }
+    .resultsTop{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-end;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .big{
+      font-size:28px;
+      font-weight:800;
+      letter-spacing:.3px;
+    }
+    .muted{ color:var(--muted); font-size:12px; }
+    .list{
+      display:grid;
+      gap:8px;
+      margin-top:6px;
+    }
+    .li{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 10px;
+      border:1px solid rgba(31,41,55,.9);
+      border-radius:12px;
+      background:rgba(3,7,18,.35);
+      font-size:13px;
+    }
+    .li span:first-child{ color:#e5e7eb; }
+    .li span:last-child{ color:#f3f4f6; font-variant-numeric: tabular-nums; }
+    .fine{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.35;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(31,41,55,1);
+      background:rgba(3,7,18,.35);
+      font-size:12px;
+      color:#e5e7eb;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--accent);
+      display:inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>FHA Payment Calculator</h1>
+        <p class="sub">Adjustable property tax rate + FHA MI + Insurance + <strong>PID</strong></p>
+      </div>
+      <div class="tag"><span class="dot"></span> Live calculation</div>
+    </header>
+
+    <div class="grid">
+      <!-- INPUTS -->
+      <section class="card" aria-label="Inputs">
+        <h2>Inputs</h2>
+        <div class="rows">
+          <div class="row">
+            <label for="price">Purchase Price <span class="hint">Home price</span></label>
+            <input id="price" type="number" inputmode="decimal" min="0" step="1000" value="350000">
+          </div>
+
+          <div class="row">
+            <label for="down">Down Payment <span class="hint">Dollar amount</span></label>
+            <input id="down" type="number" inputmode="decimal" min="0" step="500" value="12250">
+          </div>
+
+          <div class="row">
+            <label for="rate">Interest Rate (%) <span class="hint">Annual rate</span></label>
+            <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="6.5">
+          </div>
+
+          <div class="row">
+            <label for="term">Loan Term (years) <span class="hint">Usually 30</span></label>
+            <input id="term" type="number" inputmode="numeric" min="1" step="1" value="30">
+          </div>
+
+          <div class="row">
+            <label for="ufmipPct">UFMIP (%) <span class="hint">Upfront MIP percent</span></label>
+            <input id="ufmipPct" type="number" inputmode="decimal" min="0" step="0.01" value="1.75">
+          </div>
+
+          <div class="row">
+            <label for="mipPct">Annual FHA MI (%) <span class="hint">Annual MIP rate</span></label>
+            <input id="mipPct" type="number" inputmode="decimal" min="0" step="0.01" value="0.55">
+          </div>
+
+          <div class="row">
+            <label for="taxRatePct">Property Tax Rate (%) <span class="hint">Annual tax rate</span></label>
+            <input id="taxRatePct" type="number" inputmode="decimal" min="0" step="0.01" value="2.25">
+          </div>
+
+          <div class="row">
+            <label for="hoi">Homeowners Insurance ($/mo) <span class="hint">Monthly HOI</span></label>
+            <input id="hoi" type="number" inputmode="decimal" min="0" step="1" value="150">
+          </div>
+
+          <div class="row">
+            <label for="pidAnnual">Annual PID ($/yr) <span class="hint">Defaults to $3,360 / year</span></label>
+            <input id="pidAnnual" type="number" inputmode="decimal" min="0" step="1" value="3360">
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="primary" id="resetBtn" type="button">Reset Defaults</button>
+          <button id="copyBtn" type="button">Copy Share Summary</button>
+        </div>
+
+        <div class="fine">
+          Notes: This is an estimate. “PID” is treated as an annual amount divided by 12 and added to the monthly payment.
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="card" aria-label="Results">
+        <h2>Results</h2>
+
+        <div class="resultsTop">
+          <div>
+            <div class="muted">Estimated Monthly Payment</div>
+            <div class="big" id="totalOut">$0</div>
+            <div class="muted" id="loanOut">Base loan: $0 • Financed UFMIP: $0 • Total loan: $0</div>
+          </div>
+        </div>
+
+        <div class="list" role="list">
+          <div class="li" role="listitem"><span>Principal &amp; Interest</span><span id="piOut">$0</span></div>
+          <div class="li" role="listitem"><span>Monthly Taxes</span><span id="taxOut">$0</span></div>
+          <div class="li" role="listitem"><span>Monthly FHA MI</span><span id="miOut">$0</span></div>
+          <div class="li" role="listitem"><span>Homeowners Insurance</span><span id="hoiOut">$0</span></div>
+          <div class="li" role="listitem"><span>Monthly PID</span><span id="pidOut">$0</span></div>
+        </div>
+
+        <div class="fine" id="footnote">
+          Payment includes taxes, insurance, FHA MI, and PID. Taxes are calculated from the tax rate times purchase price.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const defaults = {
+      price: 350000,
+      down: 12250,
+      rate: 6.5,
+      term: 30,
+      ufmipPct: 1.75,
+      mipPct: 0.55,
+      taxRatePct: 2.25,
+      hoi: 150,
+      pidAnnual: 3360
+    };
+
+    const inputs = [
+      "price","down","rate","term","ufmipPct","mipPct","taxRatePct","hoi","pidAnnual"
+    ];
+
+    function num(v){
+      const x = parseFloat(v);
+      return Number.isFinite(x) ? x : 0;
+    }
+
+    function fmtMoney(n){
+      return n.toLocaleString(undefined, { style:"currency", currency:"USD", maximumFractionDigits:0 });
+    }
+
+    function fmtMoney2(n){
+      return n.toLocaleString(undefined, { style:"currency", currency:"USD", maximumFractionDigits:2 });
+    }
+
+    function calc(){
+      const price = num($("price").value);
+      const down = num($("down").value);
+      const ratePct = num($("rate").value);
+      const termYears = Math.max(1, Math.round(num($("term").value)));
+      const ufmipPct = num($("ufmipPct").value);
+      const mipPct = num($("mipPct").value);
+      const taxRatePct = num($("taxRatePct").value);
+      const hoi = num($("hoi").value);
+      const pidAnnual = num($("pidAnnual").value);
+
+      const baseLoan = Math.max(0, price - down);
+      const financedUfmip = baseLoan * (ufmipPct / 100);
+      const totalLoan = baseLoan + financedUfmip;
+
+      const n = termYears * 12;
+      const r = (ratePct / 100) / 12;
+
+      let pi = 0;
+      if (totalLoan > 0 && r > 0){
+        const pow = Math.pow(1 + r, n);
+        pi = totalLoan * (r * pow) / (pow - 1);
+      } else if (totalLoan > 0 && r === 0){
+        pi = totalLoan / n;
+      }
+
+      const taxesMonthly = (price * (taxRatePct / 100)) / 12;
+      const miMonthly = (baseLoan * (mipPct / 100)) / 12;
+      const pidMonthly = pidAnnual / 12;
+
+      const total = pi + taxesMonthly + miMonthly + hoi + pidMonthly;
+
+      $("totalOut").textContent = fmtMoney2(total);
+      $("loanOut").textContent =
+        `Base loan: ${fmtMoney(baseLoan)} • Financed UFMIP: ${fmtMoney(financedUfmip)} • Total loan: ${fmtMoney(totalLoan)}`;
+
+      $("piOut").textContent = fmtMoney2(pi);
+      $("taxOut").textContent = fmtMoney2(taxesMonthly);
+      $("miOut").textContent = fmtMoney2(miMonthly);
+      $("hoiOut").textContent = fmtMoney2(hoi);
+      $("pidOut").textContent = fmtMoney2(pidMonthly);
+    }
+
+    function reset(){
+      for (const k of inputs){
+        $(k).value = defaults[k];
+      }
+      calc();
+    }
+
+    function copySummary(){
+      const lines = [
+        "FHA Payment Calculator Summary",
+        `Price: $${num($("price").value).toLocaleString()}`,
+        `Down: $${num($("down").value).toLocaleString()}`,
+        `Rate: ${num($("rate").value)}%`,
+        `Term: ${num($("term").value)} yrs`,
+        `UFMIP: ${num($("ufmipPct").value)}%`,
+        `Annual FHA MI: ${num($("mipPct").value)}%`,
+        `Tax Rate: ${num($("taxRatePct").value)}%`,
+        `HOI: $${num($("hoi").value).toLocaleString()}/mo`,
+        `PID: $${num($("pidAnnual").value).toLocaleString()}/yr`,
+        `Estimated Total Payment: ${$("totalOut").textContent}`
+      ];
+      const text = lines.join("\n");
+      navigator.clipboard?.writeText(text).then(() => {
+        $("copyBtn").textContent = "Copied!";
+        setTimeout(() => $("copyBtn").textContent = "Copy Share Summary", 1200);
+      }).catch(() => {
+        alert(text);
+      });
+    }
+
+    // Wire up
+    inputs.forEach(id => $(id).addEventListener("input", calc));
+    $("resetBtn").addEventListener("click", reset);
+    $("copyBtn").addEventListener("click", copySummary);
+
+    // First run
+    calc();
+  </script>
+</body>
+</html>
